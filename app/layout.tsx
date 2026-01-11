@@ -14,7 +14,10 @@ export const metadata: Metadata = {
   description: "Veradium",
   generator: "Veradium",
   icons: {
-    
+     icon: [
+      
+    ],
+    apple: "/apple-icon.png",
 }
 
 export default function RootLayout({
