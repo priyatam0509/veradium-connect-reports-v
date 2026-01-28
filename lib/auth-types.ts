@@ -116,6 +116,7 @@ export const DEFAULT_ROUTES: RoutePermission[] = [
     allowedRoles: ["ADMIN", "SUPERVISOR", "ANALYST"],
     isEnabled: true,
   },
+<<<<<<< HEAD
   {
     id: "11",
     route: "/dashboard/overview",
@@ -144,6 +145,8 @@ export const DEFAULT_ROUTES: RoutePermission[] = [
     allowedRoles: ["ADMIN", "SUPERVISOR"],
     isEnabled: true,
   },
+=======
+>>>>>>> main
 ]
 
 export const DEFAULT_ADMIN: User = {

@@ -19,10 +19,13 @@ import {
   X,
   Shield,
   Activity,
+<<<<<<< HEAD
   PhoneOff,
   FileText,
   Headphones,
   Home,
+=======
+>>>>>>> main
 } from "lucide-react"
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
@@ -31,11 +34,15 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 
 const routeIcons: Record<string, React.ElementType> = {
   "/dashboard": LayoutDashboard,
+<<<<<<< HEAD
   "/dashboard/overview": Home,
   "/queues/matrix": Activity,
   "/agents/performance": Headphones,
   "/reports/time-analysis": FileText,
   "/calls/missed": PhoneOff,
+=======
+  "/queues/matrix": Activity,
+>>>>>>> main
   "/metrics/real-time": Clock,
   "/metrics/historical": History,
   "/analytics": TrendingUp,

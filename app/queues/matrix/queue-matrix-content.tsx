@@ -1,26 +1,41 @@
 "use client"
 
 import { useState, useEffect } from "react"
+<<<<<<< HEAD
+=======
+import { useRouter } from "next/navigation"
+>>>>>>> main
 import { DashboardLayout } from "@/components/dashboard-layout"
 import { AuthGuard } from "@/components/auth-guard"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+<<<<<<< HEAD
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { useToast } from "@/hooks/use-toast"
 import { Loader2, Search, Calendar, RefreshCw, Download } from "lucide-react"
+=======
+import { useToast } from "@/hooks/use-toast"
+import { Loader2, Search, Calendar, RefreshCw } from "lucide-react"
+>>>>>>> main
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Calendar as CalendarComponent } from "@/components/ui/calendar"
 import { format, subDays } from "date-fns"
 import { cn } from "@/lib/utils"
+<<<<<<< HEAD
 import { athenaAPI } from "@/lib/athena-api"
 import { DateHelper } from "@/lib/date-helper"
 
 interface QueueData {
   queue_id: string
   queue_name: string
+=======
+
+interface QueueData {
+  queue_id: string
+>>>>>>> main
   channel: string
   initiation_method: string
   received: string
@@ -28,7 +43,11 @@ interface QueueData {
   unanswered: string
   abandoned: string
   transferred: string
+<<<<<<< HEAD
   avg_wait: string
+=======
+  avg_wait_s: string
+>>>>>>> main
   avg_talk: string
   max_callers: string
   "%_answered": string
@@ -36,6 +55,7 @@ interface QueueData {
   sla: string
 }
 
+<<<<<<< HEAD
 interface DIDData {
   did: string
   channel: string
@@ -93,6 +113,24 @@ export default function QueueMatrixContent() {
   const [activeTab, setActiveTab] = useState("queue")
   const [isDrilldownOpen, setIsDrilldownOpen] = useState(false)
   const [drilldownTitle, setDrilldownTitle] = useState("")
+=======
+interface APIResponse<T> {
+  queryExecutionId: string
+  status: string
+  executionTime: number
+  data: T[]
+  columns: string[]
+  rowCount: number
+}
+
+const API_ENDPOINT = "https://i2831zjef8.execute-api.us-east-1.amazonaws.com/prod/query"
+
+export default function QueueMatrixContent() {
+  const router = useRouter()
+  const [queueData, setQueueData] = useState<QueueData[]>([])
+  const [isLoadingQueues, setIsLoadingQueues] = useState(false)
+  const [searchTerm, setSearchTerm] = useState("")
+>>>>>>> main
   const { toast } = useToast()
 
   // Date filter state
@@ -103,6 +141,7 @@ export default function QueueMatrixContent() {
 
   // Load queue summary data
   const fetchQueueData = async () => {
+<<<<<<< HEAD
     console.log("🔵 fetchQueueData called")
     setIsLoading(true)
     try {
@@ -137,12 +176,53 @@ export default function QueueMatrixContent() {
       }
     } catch (error) {
       console.error("❌ Queue data fetch error:", error)
+=======
+    setIsLoadingQueues(true)
+    try {
+      // Prepare request body
+      const requestBody: any = {
+        preparedStatement: "prep_distbyqueue",
+        waitForResults: true,
+        maxWaitTime: 60,
+      }
+
+      // Add date parameters if they exist
+      if (startDate) {
+        requestBody.startDate = format(startDate, "yyyy-MM-dd")
+      }
+      if (endDate) {
+        requestBody.endDate = format(endDate, "yyyy-MM-dd")
+      }
+
+      const response = await fetch(API_ENDPOINT, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(requestBody),
+      })
+
+      if (!response.ok) {
+        throw new Error(`API error: ${response.statusText}`)
+      }
+
+      const result: APIResponse<QueueData> = await response.json()
+      setQueueData(result.data)
+      
+      toast({
+        title: "Data loaded successfully",
+        description: `Showing ${result.rowCount} queue${result.rowCount !== 1 ? 's' : ''}`,
+      })
+    } catch (error) {
+      console.error("[v0] Queue data fetch error:", error)
+>>>>>>> main
       toast({
         variant: "destructive",
         title: "Failed to load queue data",
         description: error instanceof Error ? error.message : "Unknown error",
       })
     } finally {
+<<<<<<< HEAD
       setIsLoading(false)
       console.log("🔵 fetchQueueData completed")
     }
@@ -243,6 +323,9 @@ export default function QueueMatrixContent() {
         title: "Failed to load contact details",
         description: error instanceof Error ? error.message : "Unknown error",
       })
+=======
+      setIsLoadingQueues(false)
+>>>>>>> main
     }
   }
 
@@ -251,6 +334,7 @@ export default function QueueMatrixContent() {
     fetchQueueData()
   }, [])
 
+<<<<<<< HEAD
   // Load data when tab changes
   useEffect(() => {
     // Close drilldown dialog when switching tabs
@@ -296,12 +380,37 @@ export default function QueueMatrixContent() {
     } else if (activeTab === 'hour') {
       fetchHourData()
     }
+=======
+  const filteredQueues = queueData.filter((queue) => 
+    queue.queue_id.toLowerCase().includes(searchTerm.toLowerCase())
+  )
+
+  const handleViewDetails = (queueId: string) => {
+    // Pass date range as query parameters
+    const params = new URLSearchParams()
+    if (startDate) {
+      params.set('startDate', format(startDate, "yyyy-MM-dd"))
+    }
+    if (endDate) {
+      params.set('endDate', format(endDate, "yyyy-MM-dd"))
+    }
+    
+    router.push(`/queues/matrix/${encodeURIComponent(queueId)}?${params.toString()}`)
+  }
+
+  const handleApplyFilter = () => {
+    fetchQueueData()
+>>>>>>> main
   }
 
   const handleResetFilter = () => {
     setStartDate(subDays(new Date(), 30))
     setEndDate(new Date())
+<<<<<<< HEAD
     setTimeout(() => handleApplyFilter(), 0)
+=======
+    setTimeout(() => fetchQueueData(), 0)
+>>>>>>> main
   }
 
   const setQuickRange = (days: number) => {
@@ -309,6 +418,7 @@ export default function QueueMatrixContent() {
     setEndDate(new Date())
   }
 
+<<<<<<< HEAD
   const exportToCSV = (data: any[], filename: string) => {
     if (data.length === 0) return
     
@@ -327,6 +437,8 @@ export default function QueueMatrixContent() {
     window.URL.revokeObjectURL(url)
   }
 
+=======
+>>>>>>> main
   return (
     <AuthGuard>
       <DashboardLayout>
@@ -431,9 +543,15 @@ export default function QueueMatrixContent() {
                 <div className="flex gap-2 ml-auto">
                   <Button 
                     onClick={handleApplyFilter} 
+<<<<<<< HEAD
                     disabled={isLoading}
                   >
                     {isLoading ? (
+=======
+                    disabled={isLoadingQueues}
+                  >
+                    {isLoadingQueues ? (
+>>>>>>> main
                       <>
                         <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                         Loading...
@@ -448,7 +566,11 @@ export default function QueueMatrixContent() {
                   <Button 
                     variant="outline" 
                     onClick={handleResetFilter}
+<<<<<<< HEAD
                     disabled={isLoading}
+=======
+                    disabled={isLoadingQueues}
+>>>>>>> main
                   >
                     <RefreshCw className="mr-2 h-4 w-4" />
                     Reset
@@ -462,8 +584,14 @@ export default function QueueMatrixContent() {
             <CardHeader>
               <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                 <div>
+<<<<<<< HEAD
                   <CardTitle>Queue Performance Matrix</CardTitle>
                   <CardDescription>
+=======
+                  <CardTitle>Queue Distribution</CardTitle>
+                  <CardDescription>
+                    Summary statistics by queue
+>>>>>>> main
                     {startDate && endDate && (
                       <span className="block mt-1 text-xs">
                         Showing data from {format(startDate, "MMM dd, yyyy")} to {format(endDate, "MMM dd, yyyy")}
@@ -471,6 +599,7 @@ export default function QueueMatrixContent() {
                     )}
                   </CardDescription>
                 </div>
+<<<<<<< HEAD
                 <div className="flex gap-2">
                   <div className="relative w-full sm:w-64">
                     <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
@@ -492,10 +621,21 @@ export default function QueueMatrixContent() {
                   >
                     <Download className="h-4 w-4" />
                   </Button>
+=======
+                <div className="relative w-full sm:w-64">
+                  <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                  <Input
+                    placeholder="Search queue ID..."
+                    className="pl-8"
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                  />
+>>>>>>> main
                 </div>
               </div>
             </CardHeader>
             <CardContent>
+<<<<<<< HEAD
               <Tabs value={activeTab} onValueChange={setActiveTab}>
                 <TabsList className="grid w-full grid-cols-3">
                   <TabsTrigger value="queue">By Queue</TabsTrigger>
@@ -733,10 +873,21 @@ export default function QueueMatrixContent() {
                     Export CSV
                   </Button>
                 </div>
+=======
+              {isLoadingQueues ? (
+                <div className="flex items-center justify-center h-32">
+                  <div className="flex items-center gap-2 text-muted-foreground">
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    Loading queue data...
+                  </div>
+                </div>
+              ) : (
+>>>>>>> main
                 <div className="rounded-md border overflow-x-auto">
                   <Table>
                     <TableHeader>
                       <TableRow>
+<<<<<<< HEAD
                         <TableHead>Contact ID</TableHead>
                         <TableHead>Date</TableHead>
                         <TableHead>Agent</TableHead>
@@ -770,15 +921,69 @@ export default function QueueMatrixContent() {
                         <TableRow>
                           <TableCell colSpan={11} className="h-24 text-center text-muted-foreground">
                             No contacts found.
+=======
+                        <TableHead>Queue ID</TableHead>
+                        <TableHead>Channel</TableHead>
+                        <TableHead>Method</TableHead>
+                        <TableHead>Received</TableHead>
+                        <TableHead>Answered</TableHead>
+                        <TableHead>Abandoned</TableHead>
+                        <TableHead>Avg Wait</TableHead>
+                        <TableHead>Avg Talk</TableHead>
+                        <TableHead>% Answered</TableHead>
+                        <TableHead>SLA</TableHead>
+                        <TableHead className="text-right">Actions</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {filteredQueues.map((queue) => (
+                        <TableRow key={queue.queue_id}>
+                          <TableCell 
+                            className="font-mono text-sm cursor-pointer text-primary hover:underline"
+                            onClick={() => handleViewDetails(queue.queue_id)}
+                          >
+                            {queue.queue_id}
+                          </TableCell>
+                          <TableCell>{queue.channel}</TableCell>
+                          <TableCell>{queue.initiation_method}</TableCell>
+                          <TableCell>{queue.received}</TableCell>
+                          <TableCell>{queue.answered}</TableCell>
+                          <TableCell>{queue.abandoned}</TableCell>
+                          <TableCell>{queue.avg_wait_s}</TableCell>
+                          <TableCell>{queue.avg_talk || "-"}</TableCell>
+                          <TableCell>{queue["%_answered"]}</TableCell>
+                          <TableCell className="font-medium">{queue.sla}</TableCell>
+                          <TableCell className="text-right">
+                            <Button 
+                              variant="outline" 
+                              size="sm" 
+                              onClick={() => handleViewDetails(queue.queue_id)}
+                            >
+                              View Details
+                            </Button>
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                      {filteredQueues.length === 0 && (
+                        <TableRow>
+                          <TableCell colSpan={11} className="h-24 text-center text-muted-foreground">
+                            No queues found.
+>>>>>>> main
                           </TableCell>
                         </TableRow>
                       )}
                     </TableBody>
                   </Table>
                 </div>
+<<<<<<< HEAD
               </div>
             </DialogContent>
           </Dialog>
+=======
+              )}
+            </CardContent>
+          </Card>
+>>>>>>> main
         </div>
       </DashboardLayout>
     </AuthGuard>
