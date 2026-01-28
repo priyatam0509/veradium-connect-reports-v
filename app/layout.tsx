@@ -10,30 +10,22 @@ const _geist = Geist({ subsets: ["latin"] })
 const _geistMono = Geist_Mono({ subsets: ["latin"] })
 
 export const metadata: Metadata = {
-  title: "Veradium",
-  description: "Veradium",
-  generator: "Veradium",
- icons: {
+  title: "veradium",
+  description: "veradium: secure and private identity management",
+  generator: "veradium",
+  icons: {
     icon: [
-      {
-        url: "/",
-        media: "(prefers-color-scheme: light)",
-      },
-      {
-        url: "/",
-        media: "(prefers-color-scheme: dark)",
-      },
-      {
-        url: "/\",
-        type: "image/svg+xml",
-      },
+
+     
     ],
     apple: "/apple-icon.png",
   },
 }
-
+{}
 export default function RootLayout({
   children,
+
+
 }: Readonly<{
   children: React.ReactNode
 }>) {

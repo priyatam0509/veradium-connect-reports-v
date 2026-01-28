@@ -19,18 +19,23 @@ import {
   X,
   Shield,
   Activity,
+  PhoneOff,
+  FileText,
+  Headphones,
+  Home,
 } from "lucide-react"
-import { useState, useEffect } from "react"
+import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
-import { getPermissions } from "@/config/permissions"
-import { canAccess } from "@/lib/rbac"
-import type { RoutePermission } from "@/lib/auth-types"
 
 const routeIcons: Record<string, React.ElementType> = {
   "/dashboard": LayoutDashboard,
+  "/dashboard/overview": Home,
   "/queues/matrix": Activity,
+  "/agents/performance": Headphones,
+  "/reports/time-analysis": FileText,
+  "/calls/missed": PhoneOff,
   "/metrics/real-time": Clock,
   "/metrics/historical": History,
   "/analytics": TrendingUp,
@@ -42,24 +47,12 @@ const routeIcons: Record<string, React.ElementType> = {
 }
 
 export function DashboardLayout({ children }: { children: React.ReactNode }) {
-  const { user, logout } = useAuth()
+  const { user, logout, accessibleRoutes } = useAuth()
   const pathname = usePathname()
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
-  const [navItems, setNavItems] = useState<RoutePermission[]>([])
 
-  useEffect(() => {
-    const updateNav = () => {
-      const permissions = getPermissions()
-      const accessible = permissions.filter((p) => p.isEnabled && canAccess(p.route, user?.role))
-      setNavItems(accessible)
-    }
-
-    updateNav()
-
-    // Listen for permission updates from the RBAC management page
-    window.addEventListener("permissions-updated", updateNav)
-    return () => window.removeEventListener("permissions-updated", updateNav)
-  }, [user?.role])
+  // Use accessible routes directly from auth context (fetched from AWS API)
+  const navItems = accessibleRoutes.filter(route => route.isEnabled)
 
   return (
     <div className="flex min-h-screen bg-muted/30">
@@ -70,24 +63,30 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
           <span className="font-bold text-lg">AWS Reports</span>
         </div>
         <nav className="flex-1 overflow-y-auto p-4 space-y-1">
-          {navItems.map((item) => {
-            const Icon = routeIcons[item.route] || BarChart3
-            return (
-              <a
-                key={item.route}
-                href={item.route}
-                className={cn(
-                  "flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium transition-colors",
-                  pathname === item.route
-                    ? "bg-primary text-primary-foreground"
-                    : "text-muted-foreground hover:bg-accent",
-                )}
-              >
-                <Icon className="w-4 h-4" />
-                {item.label}
-              </a>
-            )
-          })}
+          {navItems.length === 0 ? (
+            <div className="text-sm text-muted-foreground px-3 py-2">
+              No accessible routes
+            </div>
+          ) : (
+            navItems.map((item) => {
+              const Icon = routeIcons[item.route] || BarChart3
+              return (
+                <a
+                  key={item.route}
+                  href={item.route}
+                  className={cn(
+                    "flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium transition-colors",
+                    pathname === item.route
+                      ? "bg-primary text-primary-foreground"
+                      : "text-muted-foreground hover:bg-accent",
+                  )}
+                >
+                  <Icon className="w-4 h-4" />
+                  {item.label}
+                </a>
+              )
+            })
+          )}
         </nav>
         <div className="p-4 border-t">
           <div className="flex items-center gap-3 px-3 py-2 mb-2">
@@ -143,23 +142,29 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
               </Button>
             </div>
             <nav className="flex-1 p-4 space-y-1">
-              {navItems.map((item) => {
-                const Icon = routeIcons[item.route] || BarChart3
-                return (
-                  <a
-                    key={item.route}
-                    href={item.route}
-                    className={cn(
-                      "flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium",
-                      pathname === item.route ? "bg-primary text-primary-foreground" : "text-muted-foreground",
-                    )}
-                    onClick={() => setIsMobileMenuOpen(false)}
-                  >
-                    <Icon className="w-4 h-4" />
-                    {item.label}
-                  </a>
-                )
-              })}
+              {navItems.length === 0 ? (
+                <div className="text-sm text-muted-foreground px-3 py-2">
+                  No accessible routes
+                </div>
+              ) : (
+                navItems.map((item) => {
+                  const Icon = routeIcons[item.route] || BarChart3
+                  return (
+                    <a
+                      key={item.route}
+                      href={item.route}
+                      className={cn(
+                        "flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium",
+                        pathname === item.route ? "bg-primary text-primary-foreground" : "text-muted-foreground",
+                      )}
+                      onClick={() => setIsMobileMenuOpen(false)}
+                    >
+                      <Icon className="w-4 h-4" />
+                      {item.label}
+                    </a>
+                  )
+                })
+              )}
             </nav>
             <div className="p-4 border-t" onClick={logout}>
               <Button variant="ghost" className="w-full justify-start gap-3 text-destructive">
